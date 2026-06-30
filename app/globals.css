@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-bg: #07070b;
+  --color-fg: #ECECF1;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  /* Premium near-black canvas with an indigo→violet accent system. */
+  --bg: #07070b;
+  --bg-soft: #0d0d14;
+  --panel: rgba(255, 255, 255, 0.035);
+  --panel-strong: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --fg: #ECECF1;
+  --fg-dim: #9b9bac;
+  --fg-faint: #6a6a7c;
+  --accent: #7c6cff;
+  --accent-2: #b06cff;
+  --accent-glow: rgba(124, 108, 255, 0.45);
+  --good: #4ade80;
+  --warn: #fbbf24;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Ambient gradient field behind everything. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 18% -10%, rgba(124, 108, 255, 0.16), transparent 60%),
+    radial-gradient(50rem 35rem at 95% 0%, rgba(176, 108, 255, 0.12), transparent 55%),
+    radial-gradient(40rem 40rem at 50% 120%, rgba(80, 120, 255, 0.10), transparent 60%);
+  filter: saturate(1.1);
+}
+
+/* Subtle grain for texture. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Glass card. */
+.glass {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.glass-strong {
+  background: var(--panel-strong);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(16px);
+}
+
+/* Scrollbars */
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.scroll-area::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+.scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Shimmer used for the "thinking" state. */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(124, 108, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* Slow glow pulse for the search ring. */
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 0 1px var(--border-strong), 0 0 40px -8px var(--accent-glow); }
+  50% { box-shadow: 0 0 0 1px rgba(124,108,255,0.4), 0 0 70px -6px var(--accent-glow); }
+}
+.glow-ring {
+  animation: glowPulse 4s ease-in-out infinite;
+}
+
+/* Blinking caret for the streaming answer. */
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret {
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  margin-left: 2px;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  animation: blink 1s step-end infinite;
+}
+
+.accent-text {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Citation chips inside the answer. */
+.cite {
+  cursor: pointer;
+  font-size: 0.7em;
+  font-weight: 600;
+  vertical-align: super;
+  color: var(--accent-2);
+  padding: 0 1px;
+  transition: color 0.15s ease;
+}
+.cite:hover {
+  color: #fff;
+}
+
+.answer-prose p { margin: 0 0 0.7rem; line-height: 1.7; }
+.answer-prose ol, .answer-prose ul { margin: 0 0 0.7rem; padding-left: 1.25rem; line-height: 1.7; }
+.answer-prose li { margin: 0.15rem 0; }
+.answer-prose strong { color: #fff; font-weight: 600; }
+.answer-prose h1, .answer-prose h2, .answer-prose h3 { color:#fff; font-weight:600; margin: 0.4rem 0 0.5rem; }
+
+/* ============================================================
+   Library / bookshelf
+   ============================================================ */
+
+/* The room: warm depth layered over the cool brand canvas. */
+.library-room {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70rem 50rem at 50% -20%, rgba(255, 196, 128, 0.07), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 120%, rgba(124, 108, 255, 0.10), transparent 60%),
+    linear-gradient(180deg, #08070c 0%, #0a0910 55%, #07060b 100%);
+}
+/* Soft vignette to push focus to the center of the shelf. */
+.library-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 22rem 4rem rgba(0, 0, 0, 0.55);
+}
+
+/* The bookcase carcass: a dark stained-wood interior with side rails + depth. */
+.bookcase {
+  position: relative;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(40, 30, 22, 0.5) 0%, rgba(20, 15, 11, 0.35) 100%);
+  border: 1px solid rgba(120, 90, 60, 0.18);
+  border-top: none;
+  box-shadow:
+    inset 0 30px 50px -30px rgba(0, 0, 0, 0.8),
+    inset 14px 0 30px -24px rgba(0, 0, 0, 0.9),
+    inset -14px 0 30px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* A shelf ledge — dark stained wood with a top rim-light and a front shadow. */
+.shelf-ledge {
+  position: relative;
+  height: 22px;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, #2a2018 0%, #1c1610 45%, #120d09 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 198, 140, 0.18),
+    0 14px 26px -10px rgba(0, 0, 0, 0.8),
+    0 2px 0 rgba(0, 0, 0, 0.6);
+}
+/* The dark gap the books sit in front of, above each ledge. */
+.shelf-backboard {
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 30%, transparent 100%);
+}
+
+/* ---- Book spine on the shelf ---- */
+.book-spine {
+  position: relative;
+  border-radius: 3px 5px 5px 3px;
+  background:
+    linear-gradient(90deg,
+      rgba(0,0,0,0.32) 0%,
+      rgba(255,255,255,0.10) 7%,
+      rgba(255,255,255,0.02) 14%,
+      transparent 30%,
+      transparent 86%,
+      rgba(0,0,0,0.28) 100%),
+    var(--spine);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.16),
+    inset 0 -10px 18px -8px rgba(0,0,0,0.6),
+    0 10px 20px -10px rgba(0,0,0,0.7);
+  transform-origin: bottom center;
+  will-change: transform;
+}
+/* Embossed bands near the top/bottom of the spine. */
+.book-spine::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 14px;
+  height: 2px;
+  background: rgba(0,0,0,0.28);
+  box-shadow: 0 36px 0 rgba(0,0,0,0.22), 0 1px 0 rgba(255,255,255,0.12), 0 37px 0 rgba(255,255,255,0.1);
+}
+.book-spine-title {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  color: var(--foil, #f4e3bf);
+  text-shadow: 0 1px 1px rgba(0,0,0,0.45);
+  letter-spacing: 0.02em;
+}
+.book-spine-foot {
+  color: var(--foil, #f4e3bf);
+  opacity: 0.7;
+}
+
+/* ---- Open book (two-page spread on cream paper) ---- */
+.book-stage { perspective: 2600px; }
+.book-3d { transform-style: preserve-3d; }
+
+.page {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(0,0,0,0.04), transparent 40%),
+    linear-gradient(180deg, #f7f1e3 0%, #f1e9d6 100%);
+  color: #2c2620;
+}
+.page-left {
+  background:
+    linear-gradient(90deg, rgba(0,0,0,0.10) 0%, transparent 7%),
+    linear-gradient(180deg, #f7f1e3 0%, #f1e9d6 100%);
+  box-shadow: inset -14px 0 26px -16px rgba(0,0,0,0.45);
+  border-radius: 6px 2px 2px 6px;
+}
+.page-right {
+  background:
+    linear-gradient(270deg, rgba(0,0,0,0.10) 0%, transparent 7%),
+    linear-gradient(180deg, #f7f1e3 0%, #f1e9d6 100%);
+  box-shadow: inset 14px 0 26px -16px rgba(0,0,0,0.45);
+  border-radius: 2px 6px 6px 2px;
+}
+.page-edge { /* the stacked-paper edge under the spread */
+  background: repeating-linear-gradient(180deg, #e7dcc4 0 2px, #d9cdb0 2px 4px);
+}
+/* The hard cover flap that swings open. */
+.book-cover {
+  background:
+    linear-gradient(120deg, rgba(255,255,255,0.14), transparent 40%),
+    var(--spine);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.2),
+    inset 0 0 60px -10px rgba(0,0,0,0.4),
+    0 30px 60px -20px rgba(0,0,0,0.8);
+  border-radius: 4px 8px 8px 4px;
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+/* Prose on the cream pages. */
+.page-prose { color: #322b22; }
+.page-prose p { margin: 0 0 0.7rem; line-height: 1.72; }
+.page-prose ol, .page-prose ul { margin: 0 0 0.7rem; padding-left: 1.2rem; line-height: 1.72; }
+.page-prose li { margin: 0.18rem 0; }
+.page-prose strong { color: #1c160e; font-weight: 700; }
+.page-prose h1, .page-prose h2, .page-prose h3 { color:#1c160e; font-weight:700; margin: 0.3rem 0 0.5rem; }
+.cite-paper {
+  cursor: pointer;
+  font-size: 0.7em;
+  font-weight: 700;
+  vertical-align: super;
+  color: #8a5a1a;
+  padding: 0 1px;
+  transition: color 0.15s ease;
+}
+.cite-paper:hover { color: #1c160e; }
+.caret-ink {
+  display: inline-block;
+  width: 6px; height: 1.05em;
+  margin-left: 2px;
+  background: #6b5836;
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  animation: blink 1s step-end infinite;
+}
+.shimmer-ink {
+  background: linear-gradient(90deg, rgba(0,0,0,0.05) 25%, rgba(120,90,40,0.16) 50%, rgba(0,0,0,0.05) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-ring { animation: none; }
+}

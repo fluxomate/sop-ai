@@ -1,0 +1,10 @@
+# Keep the Railway upload lean — these are rebuilt/installed in the container.
+node_modules
+.next
+.git
+.model-cache
+data/index.json
+*.tsbuildinfo
+# Secrets are set as Railway variables, never uploaded.
+.env
+.env.*
